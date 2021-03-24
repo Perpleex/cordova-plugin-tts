@@ -169,6 +169,8 @@ public class TTS extends CordovaPlugin implements OnInitListener {
                     jsonObject.put("locale",voice.getLocale().getCountry());
                     jsonObject.put("identifier",voice.hashCode());
                     jsonObject.put("quality",voice.getQuality()/100);
+                    jsonObject.put("latency",voice.getLatency()/100);
+                    jsonObject.put("localService",!isNetworkConnectionRequired());                
                     voicesArray.put(jsonObject);
                 }
             }
@@ -179,6 +181,8 @@ public class TTS extends CordovaPlugin implements OnInitListener {
                     jsonObject.put("locale",voice.getLocale().getCountry());
                     jsonObject.put("identifier",voice.hashCode());
                     jsonObject.put("quality",voice.getQuality()/100);
+                    jsonObject.put("latency",voice.getLatency()/100);
+                    jsonObject.put("localService",!isNetworkConnectionRequired());
                     voicesArray.put(jsonObject);
                 }
             }
