@@ -144,6 +144,8 @@
             [dict setObject:[voiceName valueForKey:@"identifier"] forKey:@"identifier"];
             [dict setObject:[voiceName valueForKey:@"language"] forKey:@"locale"];
             [dict setObject:[voiceName valueForKey:@"quality"] forKey:@"quality"];
+            [dict setObject:true forKey:@"localService"];
+            [dict setObject:0 forKey:@"latency"];
             [arr addObject:dict];
         }
     }
