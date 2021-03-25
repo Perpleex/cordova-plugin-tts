@@ -133,19 +133,14 @@
     }
     
     for (id voiceName in voices) {
-        NSLog(@"Language Code: %@", [voiceName valueForKey:@"language"]);
-        NSLog(@"Name: %@", [voiceName valueForKey:@"name"]);
-        NSLog(@"Quality: %@", [voiceName valueForKey:@"quality"]);
-        NSLog(@"Identifier: %@", [voiceName valueForKey:@"identifier"]);
-        NSLog(@"-----------------------");
         if ([[voiceName valueForKey:@"language"] isEqualToString: locale]){
             NSMutableDictionary *dict = [[NSMutableDictionary alloc]init];
             [dict setObject:[voiceName valueForKey:@"name"] forKey:@"name"];
             [dict setObject:[voiceName valueForKey:@"identifier"] forKey:@"identifier"];
             [dict setObject:[voiceName valueForKey:@"language"] forKey:@"locale"];
             [dict setObject:[voiceName valueForKey:@"quality"] forKey:@"quality"];
-            [dict setObject:true forKey:@"localService"];
-            [dict setObject:0 forKey:@"latency"];
+            [dict setObject:@(true) forKey:@"localService"];
+            [dict setObject:@(0) forKey:@"latency"];
             [arr addObject:dict];
         }
     }
