@@ -45,6 +45,8 @@ public class TTS extends CordovaPlugin implements OnInitListener {
     public static final String ERR_NOT_INITIALIZED = "ERR_NOT_INITIALIZED";
     public static final String ERR_ERROR_INITIALIZING = "ERR_ERROR_INITIALIZING";
     public static final String ERR_UNKNOWN = "ERR_UNKNOWN";
+    public static final String ERR_ABORTED = "ERR_ABORTED";
+    public static final String ERR_ABORTED_INPLAY = "ERR_ABORTED_INPLAY";
 
     boolean ttsInitialized = false;
     TextToSpeech tts = null;
@@ -73,6 +75,19 @@ public class TTS extends CordovaPlugin implements OnInitListener {
                 if (!callbackId.equals("")) {
                     CallbackContext context = new CallbackContext(callbackId, webView);
                     context.error(ERR_UNKNOWN);
+                }
+            }
+
+            
+            @Override
+            public void onStop(String callbackId, boolean inPlay) {
+                if (!callbackId.equals("")) {
+                    CallbackContext context = new CallbackContext(callbackId, webView);
+                    if (inPlay){
+                        context.error(ERR_ABORTED_INPLAY);
+                    } else {
+                        context.error(ERR_ABORTED);
+                    }
                 }
             }
         });
