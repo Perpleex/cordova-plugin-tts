@@ -19,6 +19,19 @@
     synthesizer.delegate = self;
 }
 
+/**
+ * Puts the audio session back to Ambient once an utterance is over (Ambient follows the silent mode), without
+ * deactivating it: deactivating while other audio runs (e.g. a web view's music) blocks the main thread ~0.6-0.9 s
+ * before iOS gives up, freezing the app at every sentence. A PlayAndRecord session (an app recording the microphone)
+ * is left as it is, so that speaking does not stop the recording.
+ */
+- (void)restoreAmbientSession {
+    AVAudioSession* session = [AVAudioSession sharedInstance];
+    if (![session.category isEqualToString:AVAudioSessionCategoryPlayAndRecord]) {
+        [session setCategory:AVAudioSessionCategoryAmbient withOptions:0 error:nil];
+    }
+}
+
 - (void)speechSynthesizer:(AVSpeechSynthesizer*)synthesizer didFinishSpeechUtterance:(AVSpeechUtterance*)utterance {
     CDVPluginResult* result = [CDVPluginResult resultWithStatus:CDVCommandStatus_OK];
     if (lastCallbackId) {
@@ -28,11 +41,8 @@
         [self.commandDelegate sendPluginResult:result callbackId:callbackId];
         callbackId = nil;
     }
-    
-    [[AVAudioSession sharedInstance] setActive:NO withOptions:0 error:nil];
-    [[AVAudioSession sharedInstance] setCategory:AVAudioSessionCategoryAmbient 
-      withOptions: 0 error: nil];
-    [[AVAudioSession sharedInstance] setActive:YES withOptions: 0 error:nil];
+
+    [self restoreAmbientSession];
 }
 
 - (void)speechSynthesizer:(AVSpeechSynthesizer*)synthesizer didCancelSpeechUtterance:(AVSpeechUtterance*)utterance {
@@ -44,11 +54,8 @@
         [self.commandDelegate sendPluginResult:result callbackId:callbackId];
         callbackId = nil;
     }
-    
-    [[AVAudioSession sharedInstance] setActive:NO withOptions:0 error:nil];
-    [[AVAudioSession sharedInstance] setCategory:AVAudioSessionCategoryAmbient 
-      withOptions: 0 error: nil];
-    [[AVAudioSession sharedInstance] setActive:YES withOptions: 0 error:nil];
+
+    [self restoreAmbientSession];
 }
 
 - (void)speak:(CDVInvokedUrlCommand*)command {
@@ -62,13 +69,17 @@
     NSString* identifier = [options objectForKey:@"identifier"];
     double volume = [[options objectForKey:@"volume"] doubleValue];
     
-    [[AVAudioSession sharedInstance] setActive:NO withOptions:0 error:nil];
-    if ([category isEqualToString:@"ambient"]) {
-        [[AVAudioSession sharedInstance] setCategory:AVAudioSessionCategoryAmbient
-                                         withOptions:0 error:nil];
+    // No deactivation before speaking (see restoreAmbientSession), and a PlayAndRecord session is kept so that a
+    // running microphone recording goes on. Playback mixes with the other audio instead of ducking it: the app's
+    // music keeps the volume set in its settings.
+    AVAudioSession* session = [AVAudioSession sharedInstance];
+    if ([session.category isEqualToString:AVAudioSessionCategoryPlayAndRecord]) {
+        // Already able to play.
+    } else if ([category isEqualToString:@"ambient"]) {
+        [session setCategory:AVAudioSessionCategoryAmbient withOptions:0 error:nil];
     } else {
-        [[AVAudioSession sharedInstance] setCategory:AVAudioSessionCategoryPlayback
-                                         withOptions:AVAudioSessionCategoryOptionDuckOthers error:nil];
+        [session setCategory:AVAudioSessionCategoryPlayback
+                 withOptions:AVAudioSessionCategoryOptionMixWithOthers error:nil];
     }
 
     if (callbackId) {
